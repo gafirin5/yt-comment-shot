@@ -47,11 +47,43 @@ node cli.js --url "https://www.youtube.com/shorts/VIDEO_ID" --output short.png \
 # 6. Machine-readable metadata (PNG dimensions, bytes, history id)
 node cli.js --input examples/single-comment.json --output shot.png --json
 
-# 7. History of screenshots
+# 7. Filter and pick comments
+node cli.js --input examples/comments.json --output picked.png \
+  --query "sync" --min-likes 100 --select longest --design youtube
+
+# 8. Only comments that contain code, then pick the most-liked one
+node cli.js --input code-comments.json --output code.png \
+  --only-with-code --select top --design youtube --export code-comments.csv
+
+# 9. Date range + author pick (ISO timestamps)
+node cli.js --input comments.json --output one.png \
+  --since 2026-12-01 --until 2026-12-20 --select @alice
+
+# 10. History of screenshots
 node cli.js history list
 node cli.js history search --query "emoji" --since 2026-01-01
 node cli.js history get <id>
 ```
+
+### Filtering, picking and exporting
+
+Filters run before `--max-comments` and `--select`:
+
+| Option | Meaning |
+| --- | --- |
+| `--query <text>` | Keep comments whose text or author contains `<text>` (case-insensitive) |
+| `--min-likes <N>` | Keep comments with at least `N` likes (supports `1.2K`, `2M`) |
+| `--only-with-code` | Keep comments containing fenced blocks or code-like text (keywords, `=>`, `()`, `{}`, tags, shell/Python/JS patterns) |
+| `--since <YYYY-MM-DD>` / `--until <YYYY-MM-DD>` | Keep comments inside an ISO date range (timestamps must be ISO for date filtering) |
+| `--select <pick>` | After filtering, render one comment: `top` (most likes), `longest`, `first`, `1`-based number, or `@author` / name substring |
+| `--export <file>` | Write the rendered comments to `.json` or `.csv` (author, timestamp, likes, text, replies) |
+
+If no comment matches, the CLI exits non-zero with `NO_MATCHES` and writes no PNG.
+
+### Code in comments
+
+Both layouts render `` `inline code` `` and fenced blocks (` ```lang ... ``` `)
+as monospace code with a subtle background; HTML inside comments is escaped.
 
 Wrappers: `./bin/comment-shot …` (same options) or `nr comment-shot …` after
 installing.
@@ -76,6 +108,12 @@ For a single-comment screenshot (like a shared comment clip) use
 | `--url <url>` | YouTube watch or Shorts URL (online mode) |
 | `--input <file>` | Offline mode: render from a comments JSON file |
 | `--output <file.png>` | Destination PNG (required) |
+| `--query <text>` | Filter comments by text/author substring |
+| `--min-likes <N>` | Filter comments by minimum likes (supports 1.2K) |
+| `--only-with-code` | Keep only comments containing code |
+| `--since <YYYY-MM-DD>` / `--until <YYYY-MM-DD>` | Filter comments by ISO date range |
+| `--select <top\|likes\|longest\|first\|N\|@author>` | Pick a single comment to render |
+| `--export <file>` | Export rendered comments to `.json` or `.csv` |
 | `--max-comments <N>` | Max comment threads (default 50) |
 | `--include-replies` | Expand and capture replies (URL mode) |
 | `--sort <top\|newest>` | Comment order (URL mode, default `top`) |
@@ -135,9 +173,11 @@ avatars. `timestamp` may be an ISO date (rendered as relative time, e.g.
 Tools:
 
 - `youtube_comment_screenshot` — `url`, `output`, `max_comments?`, `include_replies?`,
-  `theme?`, `design?`, `clean?`, `proxy?`, `cookies_path?`, `timeout_ms?`
+  `theme?`, `design?`, `clean?`, `proxy?`, `cookies_path?`, `timeout_ms?`,
+  `query?`, `min_likes?`, `only_with_code?`, `since?`, `until?`, `select?`, `export_path?`
 - `render_comments_from_json` — `input` (object or path), `output`, `theme?`,
-  `design?`, `clean?`, `width?`
+  `design?`, `clean?`, `width?`, `query?`, `min_likes?`, `only_with_code?`,
+  `since?`, `until?`, `select?`, `export_path?`
 - `search_history` — `query?`, `author?`, `video?`, `since?`, `limit?`
 - `get_history_item` — `id`
 

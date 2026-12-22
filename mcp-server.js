@@ -30,7 +30,14 @@ const TOOLS = [
         cookies_path: { type: 'string', description: 'Optional Netscape cookies.txt exported from a browser.' },
         timeout_ms: { type: 'integer', minimum: 1000, description: 'Navigation/loading timeout in milliseconds.' },
         clean: { type: 'boolean', default: false, description: 'Only comment cards: hide video header, footer and timestamp (likes kept).' },
-        design: { type: 'string', enum: ['classic', 'youtube'], default: 'classic', description: 'youtube = video header, stats and total comment likes layout.' }
+        design: { type: 'string', enum: ['classic', 'youtube'], default: 'classic', description: 'youtube = video header, stats and total comment likes layout.' },
+        query: { type: 'string', description: 'Keep comments whose text or author contains this text.' },
+        min_likes: { type: 'string', description: 'Keep comments with at least this many likes (supports 1.2K).' },
+        only_with_code: { type: 'boolean', default: false, description: 'Keep only comments containing program code.' },
+        since: { type: 'string', description: 'Keep comments on/after YYYY-MM-DD (ISO timestamps only).' },
+        until: { type: 'string', description: 'Keep comments on/before YYYY-MM-DD (ISO timestamps only).' },
+        select: { type: 'string', description: 'Pick one comment: top | likes | longest | first | number (1-based) | @author.' },
+        export_path: { type: 'string', description: 'Optional .json or .csv path for the rendered comments.' }
       },
       required: ['url', 'output']
     }
@@ -50,7 +57,14 @@ const TOOLS = [
         theme: { type: 'string', enum: ['dark', 'light'], default: 'dark' },
         width: { type: 'integer', minimum: 320, maximum: 2000, default: 720 },
         clean: { type: 'boolean', default: false, description: 'Only comment cards: hide video header, footer and timestamp (likes kept).' },
-        design: { type: 'string', enum: ['classic', 'youtube'], default: 'classic', description: 'youtube = video header, stats and total comment likes layout.' }
+        design: { type: 'string', enum: ['classic', 'youtube'], default: 'classic', description: 'youtube = video header, stats and total comment likes layout.' },
+        query: { type: 'string', description: 'Keep comments whose text or author contains this text.' },
+        min_likes: { type: 'string', description: 'Keep comments with at least this many likes (supports 1.2K).' },
+        only_with_code: { type: 'boolean', default: false, description: 'Keep only comments containing program code.' },
+        since: { type: 'string', description: 'Keep comments on/after YYYY-MM-DD (ISO timestamps only).' },
+        until: { type: 'string', description: 'Keep comments on/before YYYY-MM-DD (ISO timestamps only).' },
+        select: { type: 'string', description: 'Pick one comment: top | likes | longest | first | number (1-based) | @author.' },
+        export_path: { type: 'string', description: 'Optional .json or .csv path for the rendered comments.' }
       },
       required: ['input', 'output']
     }
@@ -118,6 +132,13 @@ async function callTool(name, args) {
         timeoutMs: args.timeout_ms,
         clean: Boolean(args.clean),
         design: args.design,
+        query: args.query,
+        minLikes: args.min_likes,
+        onlyWithCode: Boolean(args.only_with_code),
+        since: args.since,
+        until: args.until,
+        select: args.select,
+        exportPath: args.export_path,
         dataDir: dataDir()
       });
     case 'render_comments_from_json': {
@@ -140,6 +161,13 @@ async function callTool(name, args) {
         width: args.width,
         clean: Boolean(args.clean),
         design: args.design,
+        query: args.query,
+        minLikes: args.min_likes,
+        onlyWithCode: Boolean(args.only_with_code),
+        since: args.since,
+        until: args.until,
+        select: args.select,
+        exportPath: args.export_path,
         dataDir: dataDir()
       });
     }

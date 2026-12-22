@@ -53,6 +53,26 @@ node cli.js history get <id>
 
 Pembungkus: `./bin/comment-shot …` (opsi sama).
 
+### Filter, pilih, dan ekspor
+
+```sh
+# filter lalu pilih satu komentar terbaik
+node cli.js --input examples/comments.json --output picked.png \
+  --query "sync" --min-likes 100 --select longest --design youtube
+
+# hanya komentar berisi kode, pilih yang paling banyak like, ekspor CSV
+node cli.js --input code-comments.json --output code.png \
+  --only-with-code --select top --design youtube --export code-comments.csv
+```
+
+- `--query <teks>` — filter teks/penulis (case-insensitive)
+- `--min-likes <N>` — minimal like (dukung `1.2K`)
+- `--only-with-code` — hanya komentar berisi kode / blok ```` ``` ````
+- `--since` / `--until <YYYY-MM-DD>` — rentang tanggal (timestamp ISO)
+- `--select top|likes|longest|first|<nomor>|@author` — pilih satu komentar
+- `--export <file.json|file.csv>` — ekspor komentar yang dirender
+- Kode dalam komentar dirender sebagai blok monospace; `` `inline` `` juga didukung.
+
 ### Pilihan desain
 
 | Mode | Hasil |

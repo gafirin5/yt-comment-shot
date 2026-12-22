@@ -53,6 +53,26 @@ node cli.js history get <id>
 
 ラッパー: `./bin/comment-shot …`（同じオプション）。
 
+### フィルタ・選択・エクスポート
+
+```sh
+# フィルタして 1 件選択
+node cli.js --input examples/comments.json --output picked.png \
+  --query "sync" --min-likes 100 --select longest --design youtube
+
+# コードを含むコメントだけ、最もいいねが多いものを選択し CSV 出力
+node cli.js --input code-comments.json --output code.png \
+  --only-with-code --select top --design youtube --export code-comments.csv
+```
+
+- `--query <text>` — 本文/作者の部分一致フィルタ
+- `--min-likes <N>` — 最小いいね数（`1.2K` 対応）
+- `--only-with-code` — コードや ```` ``` ```` ブロックを含むコメントのみ
+- `--since` / `--until <YYYY-MM-DD>` — ISO 日付範囲
+- `--select top|likes|longest|first|<番号>|@author` — 1 件だけ選択
+- `--export <file.json|.csv>` — 描画したコメントをエクスポート
+- コメント内のコードは等幅ブロックで描画、`` `inline` `` も対応。
+
 ### デザイン
 
 | モード | 内容 |

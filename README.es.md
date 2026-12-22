@@ -53,6 +53,26 @@ node cli.js history get <id>
 
 Envoltorio: `./bin/comment-shot …`.
 
+### Filtrar, elegir y exportar
+
+```sh
+# filtrar y elegir un comentario
+node cli.js --input examples/comments.json --output picked.png \
+  --query "sync" --min-likes 100 --select longest --design youtube
+
+# solo comentarios con código, elegir el más votado, exportar CSV
+node cli.js --input code-comments.json --output code.png \
+  --only-with-code --select top --design youtube --export code-comments.csv
+```
+
+- `--query <texto>` — filtra por texto/autor
+- `--min-likes <N>` — mínimo de likes (acepta `1.2K`)
+- `--only-with-code` — solo comentarios con código o bloque ```` ``` ````
+- `--since` / `--until <YYYY-MM-DD>` — rango de fechas (timestamp ISO)
+- `--select top|likes|longest|first|<número>|@author` — elige un comentario
+- `--export <archivo.json|.csv>` — exporta los comentarios renderizados
+- El código en comentarios se renderiza en bloque monoespaciado; también `` `inline` ``.
+
 ### Diseños
 
 | Modo | Resultado |

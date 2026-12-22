@@ -52,6 +52,26 @@ node cli.js history get <id>
 
 包装命令：`./bin/comment-shot …`（参数相同）。
 
+### 筛选、挑选与导出
+
+```sh
+# 先筛选再挑一条评论
+node cli.js --input examples/comments.json --output picked.png \
+  --query "sync" --min-likes 100 --select longest --design youtube
+
+# 只保留含代码的评论，选点赞最高的一条并导出 CSV
+node cli.js --input code-comments.json --output code.png \
+  --only-with-code --select top --design youtube --export code-comments.csv
+```
+
+- `--query <文本>` — 按评论内容/作者过滤
+- `--min-likes <N>` — 最低点赞数（支持 `1.2K`）
+- `--only-with-code` — 仅保留含代码或 ```` ``` ```` 代码块的评论
+- `--since` / `--until <YYYY-MM-DD>` — ISO 日期范围
+- `--select top|likes|longest|first|<序号>|@author` — 只渲染一条评论
+- `--export <file.json|.csv>` — 导出被渲染的评论数据
+- 评论中的代码会渲染为等宽代码块，也支持 `` `inline` ``。
+
 ### 布局
 
 | 模式 | 效果 |

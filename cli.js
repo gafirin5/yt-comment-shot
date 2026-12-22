@@ -25,6 +25,13 @@ Capture options:
   --max-comments <N>     Maximum comment threads to capture (default: 50)
   --include-replies      Also expand and capture replies (URL mode)
   --sort <top|newest>    Comment order for URL mode (default: top)
+  --query <text>         Keep comments whose text or author contains text (case-insensitive)
+  --min-likes <N>        Keep comments with at least N likes (supports 1.2K)
+  --only-with-code       Keep comments that contain program code or fenced code blocks
+  --since <YYYY-MM-DD>   Keep comments on/after this date (ISO timestamps only)
+  --until <YYYY-MM-DD>   Keep comments on/before this date (ISO timestamps only)
+  --select <pick>        Pick one comment: top | likes | longest | first | <number> | @author
+  --export <file>        Write the rendered comments to .json or .csv
   --proxy <url>          HTTP/SOCKS proxy, e.g. http://user:pass@host:8080
   --cookies <file>       Netscape cookies.txt exported from a browser
   --timeout-ms <ms>      Navigation/loading timeout (default: 60000)
@@ -77,6 +84,13 @@ const CAPTURE_OPTIONS = {
   'no-history': { type: 'boolean' },
   clean: { type: 'boolean' },
   design: { type: 'string' },
+  query: { type: 'string' },
+  'min-likes': { type: 'string' },
+  'only-with-code': { type: 'boolean' },
+  since: { type: 'string' },
+  until: { type: 'string' },
+  select: { type: 'string' },
+  export: { type: 'string' },
   json: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' }
 };
@@ -168,6 +182,13 @@ async function captureCommand(argv) {
       dataDir: values['data-dir'],
       clean: Boolean(values.clean),
       design,
+      query: values.query,
+      minLikes: values['min-likes'],
+      onlyWithCode: Boolean(values['only-with-code']),
+      since: values.since,
+      until: values.until,
+      select: values.select,
+      exportPath: values.export,
       saveHistory: !values['no-history']
     });
   } else {
@@ -186,6 +207,13 @@ async function captureCommand(argv) {
       dataDir: values['data-dir'],
       clean: Boolean(values.clean),
       design,
+      query: values.query,
+      minLikes: values['min-likes'],
+      onlyWithCode: Boolean(values['only-with-code']),
+      since: values.since,
+      until: values.until,
+      select: values.select,
+      exportPath: values.export,
       saveHistory: !values['no-history']
     });
   }
@@ -197,6 +225,10 @@ async function captureCommand(argv) {
     process.stdout.write(`  PNG: ${result.png.width}x${result.png.height}px (${formatBytes(result.png.bytes)})\n`);
     process.stdout.write(`  Video: ${result.videoTitle || result.videoUrl || '(offline JSON)'}\n`);
     process.stdout.write(`  Comments: ${result.commentCount} (+${result.replyCount} replies)\n`);
+    if (typeof result.totalComments === 'number' && result.totalComments !== result.commentCount) {
+      process.stdout.write(`  Filtered: ${result.filteredCount} of ${result.totalComments} matched\n`);
+    }
+    if (result.exportPath) process.stdout.write(`  Exported: ${result.exportPath}\n`);
     if (result.sortApplied) process.stdout.write(`  Sort: ${result.sortApplied}\n`);
     if (result.history) process.stdout.write(`  History: ${result.history.id} (${result.history.dataDir})\n`);
     for (const warning of result.warnings || []) process.stdout.write(`  Warning: ${warning}\n`);

@@ -33,6 +33,19 @@ node cli.js history search --query "text" --author "name" --video "title" --sinc
 node cli.js history get <id>
 ```
 
+Filter and pick comments before rendering (offline or URL mode):
+
+```sh
+node cli.js --input examples/comments.json --output one.png --design youtube \
+  --query "sync" --min-likes 100 --only-with-code --since 2026-01-01 --select top --export out.csv
+```
+
+Options: `--design youtube` (comment-section look: Comments heading, Total likes pill,
+Top comments, like/dislike/Reply, relative time, color emoji, code blocks), `--clean`
+(cards only), `--theme dark|light`, `--query <text>`, `--min-likes <N>`,
+`--only-with-code`, `--since`/`--until <YYYY-MM-DD>`, `--select top|likes|longest|first|<N>|@author`,
+`--export <file.json|file.csv>`, `--max-comments N`.
+
 Add `--json` for structured output. Chromium is auto-detected (or set
 `YT_COMMENT_SHOT_CHROMIUM`); `playwright-core` is looked up in `node_modules`
 (or set `YT_COMMENT_SHOT_PLAYWRIGHT`).
