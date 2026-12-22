@@ -19,7 +19,7 @@ Requirements: Node.js 18+, Chromium/Chrome, and `playwright-core`.
 git clone https://github.com/gafirin5/yt-comment-shot.git
 cd yt-comment-shot
 npm install
-npm test                      # 23 tests, offline
+npm test                      # 25 tests, offline
 npm run web                   # optional web UI at http://127.0.0.1:8892
 ```
 
@@ -109,10 +109,41 @@ Filters run before `--max-comments` and `--select`:
 
 If no comment matches, the CLI exits non-zero with `NO_MATCHES` and writes no PNG.
 
+### More CLI controls
+
+```sh
+# regex filter + ordering + multi-pick
+node cli.js --input comments.json --output picked.png \
+  --query-regex "(?i)fix|solution" --order likes --select 1,3,5 --design youtube
+
+# Indonesian UI labels (Komentar, Total suka, Teratas, Balas, Tambahkan komentar…)
+node cli.js --input comments.json --output id.png --design youtube --lang id
+
+# JPEG output with quality, e.g. for smaller files
+node cli.js --input comments.json --output shot.jpg --format jpeg --quality 85
+```
+
+`--select` accepts `top`, `likes`, `longest`, `first`, `random`, a 1-based index,
+an `@author`/name substring, or a comma-separated list (`1,3,5`, `@alice,@bob`).
+`--order` sorts filtered comments before selecting/limiting (`likes`, `newest`,
+`oldest`, `default`). `--format jpeg` uses `imageDimensions` to validate JPEG
+headers just like PNG.
+
 ### Code in comments
 
 Both layouts render `` `inline code` `` and fenced blocks (` ```lang ... ``` `)
-as monospace code with a subtle background; HTML inside comments is escaped.
+as monospace code with syntax highlighting for comments, strings, numbers and
+common keywords; HTML inside comments is escaped.
+
+### Docker
+
+```sh
+docker build -t yt-comment-shot .
+docker run --rm -v "$PWD:/work" -w /work yt-comment-shot \
+  --input examples/single-comment.json --output out.png --design youtube
+```
+
+(Run the web UI with `docker run -p 8892:8892 yt-comment-shot node server.js`.)
 
 Wrappers: `./bin/comment-shot …` (same options) or `nr comment-shot …` after
 installing.
@@ -138,11 +169,16 @@ For a single-comment screenshot (like a shared comment clip) use
 | `--input <file>` | Offline mode: render from a comments JSON file |
 | `--output <file.png>` | Destination PNG (required) |
 | `--query <text>` | Filter comments by text/author substring |
+| `--query-regex <regex>` | Filter comments by case-insensitive regular expression |
 | `--min-likes <N>` | Filter comments by minimum likes (supports 1.2K) |
 | `--only-with-code` | Keep only comments containing code |
 | `--since <YYYY-MM-DD>` / `--until <YYYY-MM-DD>` | Filter comments by ISO date range |
-| `--select <top\|likes\|longest\|first\|N\|@author>` | Pick a single comment to render |
+| `--select <top\|likes\|longest\|first\|random\|N\|@author\|list>` | Pick comment(s) to render; comma-separated lists like `1,3,5` work |
+| `--order <likes\|newest\|oldest\|default>` | Sort filtered comments before selecting/limiting |
 | `--export <file>` | Export rendered comments to `.json` or `.csv` |
+| `--lang <en\|id>` | UI label language for `--design youtube` (default `en`) |
+| `--format <png\|jpeg>` | Output image format (default `png`) |
+| `--quality <1-100>` | JPEG quality when `--format jpeg` (default 90) |
 | `--max-comments <N>` | Max comment threads (default 50) |
 | `--include-replies` | Expand and capture replies (URL mode) |
 | `--sort <top\|newest>` | Comment order (URL mode, default `top`) |

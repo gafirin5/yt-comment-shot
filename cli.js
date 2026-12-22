@@ -28,12 +28,18 @@ Capture options:
   --provider <auto|api|dom>  Comment source for URL mode: api = YouTube Data API proxy
                          (Hadzy/apis.aka.cat), dom = headless Chromium, auto = api then dom
   --query <text>         Keep comments whose text or author contains text (case-insensitive)
+  --query-regex <regex>  Keep comments matching a regular expression (case-insensitive)
   --min-likes <N>        Keep comments with at least N likes (supports 1.2K)
   --only-with-code       Keep comments that contain program code or fenced code blocks
   --since <YYYY-MM-DD>   Keep comments on/after this date (ISO timestamps only)
   --until <YYYY-MM-DD>   Keep comments on/before this date (ISO timestamps only)
-  --select <pick>        Pick one comment: top | likes | longest | first | <number> | @author
+  --select <pick>        Pick comment(s): top | likes | longest | first | random | <number> | @author
+                         Comma-separated lists work too, e.g. --select 1,3,5
+  --order <how>          Sort filtered comments first: likes | newest | oldest | default
   --export <file>        Write the rendered comments to .json or .csv
+  --lang <en|id>         UI labels language for --design youtube (default: en)
+  --format <png|jpeg>    Output image format (default: png)
+  --quality <1-100>      JPEG quality when --format jpeg (default: 90)
   --proxy <url>          HTTP/SOCKS proxy, e.g. http://user:pass@host:8080
   --cookies <file>       Netscape cookies.txt exported from a browser
   --timeout-ms <ms>      Navigation/loading timeout (default: 60000)
@@ -88,6 +94,11 @@ const CAPTURE_OPTIONS = {
   clean: { type: 'boolean' },
   design: { type: 'string' },
   query: { type: 'string' },
+  'query-regex': { type: 'string' },
+  order: { type: 'string' },
+  lang: { type: 'string' },
+  format: { type: 'string' },
+  quality: { type: 'string' },
   'min-likes': { type: 'string' },
   'only-with-code': { type: 'boolean' },
   since: { type: 'string' },
@@ -158,6 +169,18 @@ async function captureCommand(argv) {
   if (!['classic', 'youtube'].includes(design)) {
     throw new AppError('USAGE', `Unknown design: ${design}`, 'Use "classic" or "youtube".');
   }
+  const lang = values.lang || 'en';
+  if (!['en', 'id'].includes(lang)) {
+    throw new AppError('USAGE', `Unknown language: ${lang}`, 'Use "en" or "id".');
+  }
+  const format = (values.format || 'png').toLowerCase();
+  if (!['png', 'jpeg'].includes(format)) {
+    throw new AppError('USAGE', `Unknown format: ${format}`, 'Use "png" or "jpeg".');
+  }
+  const quality = values.quality == null || values.quality === '' ? 90 : Number(values.quality);
+  if (!Number.isFinite(quality) || quality < 1 || quality > 100) {
+    throw new AppError('USAGE', `--quality must be between 1 and 100, got: ${values.quality}`);
+  }
   const width = toPositiveInt(values.width, 720, '--width');
   if (width < 320 || width > 2000) {
     throw new AppError('USAGE', `--width must be between 320 and 2000, got: ${width}`);
@@ -186,12 +209,17 @@ async function captureCommand(argv) {
       clean: Boolean(values.clean),
       design,
       query: values.query,
+      queryRegex: values['query-regex'],
+      order: values.order,
       minLikes: values['min-likes'],
       onlyWithCode: Boolean(values['only-with-code']),
       since: values.since,
       until: values.until,
       select: values.select,
       exportPath: values.export,
+      lang,
+      format,
+      quality,
       saveHistory: !values['no-history']
     });
   } else {
@@ -212,12 +240,17 @@ async function captureCommand(argv) {
       clean: Boolean(values.clean),
       design,
       query: values.query,
+      queryRegex: values['query-regex'],
+      order: values.order,
       minLikes: values['min-likes'],
       onlyWithCode: Boolean(values['only-with-code']),
       since: values.since,
       until: values.until,
       select: values.select,
       exportPath: values.export,
+      lang,
+      format,
+      quality,
       saveHistory: !values['no-history']
     });
   }
@@ -269,6 +302,11 @@ async function historyCommand(argv) {
   if (subcommand === 'search') {
     const { values } = parse(rest, {
       query: { type: 'string' },
+  'query-regex': { type: 'string' },
+  order: { type: 'string' },
+  lang: { type: 'string' },
+  format: { type: 'string' },
+  quality: { type: 'string' },
       author: { type: 'string' },
       video: { type: 'string' },
       since: { type: 'string' },

@@ -89,6 +89,47 @@ test('renderText/html renders fenced code blocks and inline code', async () => {
     generatedAt: new Date('2026-12-21T00:00:00Z')
   });
   assert.match(result.html, /<code class="inline-code">npm test<\/code>/);
-  assert.match(result.html, /<pre class="code"><code>const a = 1 &lt; 2;\nconsole\.log\(a\);<\/code><\/pre>/);
+  assert.match(result.html, /<pre class="code"><code>/);
+  assert.match(result.html, /&lt; <span class="n">2<\/span>;/);
   assert.ok(result.bytes > 10000);
+});
+
+test('multi-select, random, regex filter and ordering work', () => {
+  const multi = selectComment(sample, '1,3');
+  assert.deepEqual(multi.map((c) => c.author), ['@alice', '@carol']);
+  const byAuthors = selectComment(sample, '@alice,@dave');
+  assert.deepEqual(byAuthors.map((c) => c.author), ['@alice', '@dave']);
+  assert.equal(selectComment(sample, 'random').length, 1);
+  assert.equal(filterComments(sample, { queryRegex: '(def|function)' }).length, 2);
+  assert.throws(() => filterComments(sample, { queryRegex: '([' }), /Invalid --query-regex/);
+
+  const ordered = processComments(sample, { order: 'likes', select: '1,2' });
+  assert.deepEqual(ordered.comments.map((c) => c.author), ['@alice', '@dave']);
+  const oldest = processComments(sample, { order: 'oldest', select: 'first' });
+  assert.equal(oldest.comments[0].author, '@alice');
+});
+
+test('youtube labels can be Indonesian and code gets syntax highlighting', async () => {
+  const { renderCommentsToPng, normalizeCommentsPayload } = require('../lib/render');
+  const { imageDimensions } = require('../lib/png');
+  const payload = normalizeCommentsPayload({
+    comments: [{ author: '@bob', timestamp: '2026-12-10T10:00:00Z', likes: '42', text: '```js\nconst a = 1; // hi\n```' }]
+  });
+  const result = await renderCommentsToPng({
+    comments: payload.comments,
+    theme: 'dark',
+    width: 720,
+    design: 'youtube',
+    lang: 'id',
+    format: 'jpeg',
+    quality: 85,
+    generatedAt: new Date('2026-12-21T00:00:00Z')
+  });
+  assert.match(result.html, /Komentar/);
+  assert.match(result.html, /Tambahkan komentar/);
+  assert.match(result.html, /class="k">const<\/span>/);
+  assert.match(result.html, /class="c">\/\/ hi<\/span>/);
+  assert.equal(result.format, 'jpeg');
+  assert.deepEqual(imageDimensions(result.buffer), { width: result.width, height: result.height });
+  assert.ok(result.bytes > 5000);
 });
