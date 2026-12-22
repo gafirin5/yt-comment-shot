@@ -19,7 +19,8 @@ Requirements: Node.js 18+, Chromium/Chrome, and `playwright-core`.
 git clone https://github.com/gafirin5/yt-comment-shot.git
 cd yt-comment-shot
 npm install
-npm test                      # 13 tests, offline
+npm test                      # 23 tests, offline
+npm run web                   # optional web UI at http://127.0.0.1:8892
 ```
 
 ### Usage examples
@@ -40,30 +41,58 @@ node cli.js --input examples/comments.json --output section.png \
 node cli.js --url "https://www.youtube.com/watch?v=VIDEO_ID" \
   --output live.png --max-comments 5 --include-replies --sort top
 
-# 5. Live capture with a proxy or cookies exported from a signed-in browser
-node cli.js --url "https://www.youtube.com/shorts/VIDEO_ID" --output short.png \
-  --proxy "socks5://127.0.0.1:1080" --cookies cookies.txt
+# 5. Live capture explicitly through the comments API (Hadzy/apis.aka.cat)
+node cli.js --url "https://www.youtube.com/watch?v=9aNt6_xz4TU" --output live.png \
+  --provider api --max-comments 2 --design youtube
 
-# 6. Machine-readable metadata (PNG dimensions, bytes, history id)
+# 6. Live capture through headless Chromium with proxy or cookies
+node cli.js --url "https://www.youtube.com/shorts/VIDEO_ID" --output short.png \
+  --provider dom --proxy "socks5://127.0.0.1:1080" --cookies cookies.txt
+
+# 7. Machine-readable metadata (PNG dimensions, bytes, history id)
 node cli.js --input examples/single-comment.json --output shot.png --json
 
-# 7. Filter and pick comments
+# 8. Filter and pick comments
 node cli.js --input examples/comments.json --output picked.png \
   --query "sync" --min-likes 100 --select longest --design youtube
 
-# 8. Only comments that contain code, then pick the most-liked one
+# 9. Only comments that contain code, then pick the most-liked one
 node cli.js --input code-comments.json --output code.png \
   --only-with-code --select top --design youtube --export code-comments.csv
 
-# 9. Date range + author pick (ISO timestamps)
+# 10. Date range + author pick (ISO timestamps)
 node cli.js --input comments.json --output one.png \
   --since 2026-12-01 --until 2026-12-20 --select @alice
 
-# 10. History of screenshots
+# 11. History of screenshots
 node cli.js history list
 node cli.js history search --query "emoji" --since 2026-01-01
 node cli.js history get <id>
 ```
+
+### Live capture providers
+
+| Provider | How it works |
+| --- | --- |
+| `api` | Calls the YouTube Data API proxy at `apis.aka.cat` (the backend behind Hadzy) for video metadata and `commentThreads` (pagination, replies, likes, avatars). No browser needed. Override base with `YT_COMMENT_SHOT_API_BASE`. |
+| `dom` | Opens the page in headless Chromium and reads the rendered comment DOM. Supports `--proxy` and `--cookies`. |
+| `auto` (default) | Tries `api` first; if it errors or returns zero comments, falls back to `dom`. |
+
+Important: `--proxy` and `--cookies` are only used by the `dom` provider; `api` works
+without them. The API is a third-party proxy of YouTube's public Data API v3, so its
+availability is not guaranteed.
+
+### Web UI
+
+```sh
+npm run web                 # http://127.0.0.1:8892 (PORT/HOST env to change)
+```
+
+Paste a YouTube URL or a comments JSON, choose design/theme/select/query/min-likes/
+only-with-code, press **Capture screenshot**, preview the PNG and open/download it.
+Rendered files go to `~/.local/share/yt-comment-shot/web/shots/` (override with
+`YT_COMMENT_SHOT_WEB_DIR`). API: `GET /api/health`, `POST /api/render`
+(`mode: "url"|"json"`), `GET /shots/<file>`.
 
 ### Filtering, picking and exporting
 
@@ -117,6 +146,7 @@ For a single-comment screenshot (like a shared comment clip) use
 | `--max-comments <N>` | Max comment threads (default 50) |
 | `--include-replies` | Expand and capture replies (URL mode) |
 | `--sort <top\|newest>` | Comment order (URL mode, default `top`) |
+| `--provider <auto\|api\|dom>` | Comment source for URL mode (default `auto` = api then dom) |
 | `--proxy <url>` | HTTP/SOCKS proxy, e.g. `http://user:pass@host:8080` |
 | `--cookies <file>` | Netscape `cookies.txt` exported from a signed-in browser |
 | `--timeout-ms <ms>` | Navigation/loading timeout (default 60000) |
@@ -173,7 +203,7 @@ avatars. `timestamp` may be an ISO date (rendered as relative time, e.g.
 Tools:
 
 - `youtube_comment_screenshot` — `url`, `output`, `max_comments?`, `include_replies?`,
-  `theme?`, `design?`, `clean?`, `proxy?`, `cookies_path?`, `timeout_ms?`,
+  `theme?`, `design?`, `clean?`, `proxy?`, `cookies_path?`, `timeout_ms?`, `provider?`,
   `query?`, `min_likes?`, `only_with_code?`, `since?`, `until?`, `select?`, `export_path?`
 - `render_comments_from_json` — `input` (object or path), `output`, `theme?`,
   `design?`, `clean?`, `width?`, `query?`, `min_likes?`, `only_with_code?`,
@@ -222,8 +252,9 @@ Entries keep the PNG, metadata, and comments JSON; `history` commands support
 npm test
 ```
 
-The offline test suite covers rendering, HTML escaping, PNG validation, history
-list/search/get, cookie/proxy parsing, and an MCP stdio round trip. Example
+The offline test suite covers rendering, code blocks, HTML escaping, PNG validation,
+filtering/selection/export, history list/search/get, cookie/proxy parsing, API
+provider mapping/pagination (mocked fetch), and an MCP stdio round trip. Example
 outputs are in `examples/`: `comments-dark.png`, `comments-light.png`,
 `comments-narrow.png`, `comments-light.html`, plus `comments.json` and
 `single-comment.json`.

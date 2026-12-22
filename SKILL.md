@@ -50,8 +50,12 @@ Add `--json` for structured output. Chromium is auto-detected (or set
 `YT_COMMENT_SHOT_CHROMIUM`); `playwright-core` is looked up in `node_modules`
 (or set `YT_COMMENT_SHOT_PLAYWRIGHT`).
 
-If YouTube shows a bot check, do not retry in a loop: report the error and
-suggest `--cookies` (Netscape cookies.txt), `--proxy`, or offline `--input`.
+If YouTube shows a bot check, do not retry in a loop: use `--provider api` (comments API
+proxy, no cookies needed), or `--cookies` (Netscape cookies.txt) / `--proxy` with `dom`,
+or offline `--input`.
+
+Web UI: `npm run web` (or `PORT=8892 node server.js`) serves a form at
+http://127.0.0.1:8892 to paste a URL/JSON, pick filters and download the PNG.
 
 ## MCP
 

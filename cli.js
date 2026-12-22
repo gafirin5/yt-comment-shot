@@ -25,6 +25,8 @@ Capture options:
   --max-comments <N>     Maximum comment threads to capture (default: 50)
   --include-replies      Also expand and capture replies (URL mode)
   --sort <top|newest>    Comment order for URL mode (default: top)
+  --provider <auto|api|dom>  Comment source for URL mode: api = YouTube Data API proxy
+                         (Hadzy/apis.aka.cat), dom = headless Chromium, auto = api then dom
   --query <text>         Keep comments whose text or author contains text (case-insensitive)
   --min-likes <N>        Keep comments with at least N likes (supports 1.2K)
   --only-with-code       Keep comments that contain program code or fenced code blocks
@@ -74,6 +76,7 @@ const CAPTURE_OPTIONS = {
   'max-comments': { type: 'string' },
   'include-replies': { type: 'boolean' },
   sort: { type: 'string' },
+  provider: { type: 'string' },
   proxy: { type: 'string' },
   cookies: { type: 'string' },
   'timeout-ms': { type: 'string' },
@@ -198,6 +201,7 @@ async function captureCommand(argv) {
       maxComments,
       includeReplies: Boolean(values['include-replies']),
       sort: values.sort || 'top',
+      provider: values.provider || 'auto',
       proxy: values.proxy,
       cookiesPath: values.cookies,
       timeoutMs,

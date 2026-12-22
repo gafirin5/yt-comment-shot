@@ -72,6 +72,17 @@ node cli.js --input code-comments.json --output code.png \
 - `--export <file.json|.csv>` — 导出被渲染的评论数据
 - 评论中的代码会渲染为等宽代码块，也支持 `` `inline` ``。
 
+### 在线数据源与 Web UI
+
+```sh
+node cli.js --url "https://www.youtube.com/watch?v=VIDEO_ID" --provider api --output live.png
+npm run web     # http://127.0.0.1:8892
+```
+
+`--provider auto`（默认）先尝试评论 API（`apis.aka.cat`，Hadzy 后端）；失败或返回 0 条时回退
+到 `dom`（无头 Chromium，支持 `--proxy`/`--cookies`）。`api` 无需浏览器。Web UI（`server.js`）
+可粘贴 URL/JSON、选择布局/筛选条件，并预览、下载 PNG。
+
 ### 布局
 
 | 模式 | 效果 |

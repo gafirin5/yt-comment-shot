@@ -11,7 +11,8 @@
   },
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.js",
-    "mcp": "node mcp-server.js"
+    "mcp": "node mcp-server.js",
+    "web": "node server.js"
   },
   "engines": {
     "node": ">=18"
@@ -23,6 +24,7 @@
     "bin",
     "cli.js",
     "mcp-server.js",
+    "server.js",
     "lib",
     "SKILL.md",
     "mcp.json",

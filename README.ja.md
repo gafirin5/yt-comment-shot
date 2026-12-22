@@ -73,6 +73,18 @@ node cli.js --input code-comments.json --output code.png \
 - `--export <file.json|.csv>` — 描画したコメントをエクスポート
 - コメント内のコードは等幅ブロックで描画、`` `inline` `` も対応。
 
+### ライブ取得プロバイダーと Web UI
+
+```sh
+node cli.js --url "https://www.youtube.com/watch?v=VIDEO_ID" --provider api --output live.png
+npm run web     # http://127.0.0.1:8892
+```
+
+`--provider auto`（既定）はコメント API（`apis.aka.cat`、Hadzy のバックエンド）を先に試し、
+失敗または 0 件なら `dom`（ヘッドレス Chromium、`--proxy`/`--cookies` 対応）にフォールバック。
+`api` はブラウザ不要。Web UI（`server.js`）では URL/JSON を貼り、デザインやフィルタを選んで
+プレビュー・PNG ダウンロードができます。
+
 ### デザイン
 
 | モード | 内容 |

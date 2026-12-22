@@ -73,6 +73,18 @@ node cli.js --input code-comments.json --output code.png \
 - `--export <archivo.json|.csv>` — exporta los comentarios renderizados
 - El código en comentarios se renderiza en bloque monoespaciado; también `` `inline` ``.
 
+### Proveedor en vivo y Web UI
+
+```sh
+node cli.js --url "https://www.youtube.com/watch?v=VIDEO_ID" --provider api --output live.png
+npm run web     # http://127.0.0.1:8892
+```
+
+`--provider auto` (predeterminado) intenta primero la API de comentarios (`apis.aka.cat`,
+backend de Hadzy); si falla o devuelve 0 comentarios, usa `dom` (Chromium headless,
+admite `--proxy`/`--cookies`). `api` no necesita navegador ni cookies. La Web UI
+(`server.js`) permite pegar URL/JSON, elegir diseño/filtros y previsualizar/descargar el PNG.
+
 ### Diseños
 
 | Modo | Resultado |

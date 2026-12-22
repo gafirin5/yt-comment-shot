@@ -73,6 +73,19 @@ node cli.js --input code-comments.json --output code.png \
 - `--export <file.json|file.csv>` — ekspor komentar yang dirender
 - Kode dalam komentar dirender sebagai blok monospace; `` `inline` `` juga didukung.
 
+### Provider live & Web UI
+
+```sh
+node cli.js --url "https://www.youtube.com/watch?v=VIDEO_ID" --provider api --output live.png
+npm run web     # http://127.0.0.1:8892
+```
+
+`--provider auto` (default) mencoba API komentar (`apis.aka.cat`, backend Hadzy) dulu;
+jika gagal/0 komentar, jatuh ke `dom` (Chromium headless, mendukung `--proxy` dan `--cookies`).
+`api` tidak butuh browser/cookies. Web UI (`server.js`): tempel URL/JSON, atur desain,
+filter/select, lalu preview dan unduh PNG. Render disimpan di
+`~/.local/share/yt-comment-shot/web/shots/`.
+
 ### Pilihan desain
 
 | Mode | Hasil |
