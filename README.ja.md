@@ -70,7 +70,7 @@ node cli.js --input code-comments.json --output code.png \
 - `--only-with-code` — コードや ```` ``` ```` ブロックを含むコメントのみ
 - `--since` / `--until <YYYY-MM-DD>` — ISO 日付範囲
 - `--select top|likes|longest|first|<番号>|@author` — 1 件だけ選択
-- `--export <file.json|.csv>` — 描画したコメントをエクスポート
+- `--export <file.json|.csv|.md>` — 描画したコメントをエクスポート
 - コメント内のコードは等幅ブロックで描画、`` `inline` `` も対応。
 
 ### ライブ取得プロバイダーと Web UI

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { hasCode, filterComments, selectComment, exportComments, toCsv } = require('../lib/filter');
+const { hasCode, filterComments, selectComment, exportComments, toCsv, toMarkdown } = require('../lib/filter');
 const { processComments } = require('../lib/service');
 const { normalizeCommentsPayload, renderCommentsToPng } = require('../lib/render');
 
@@ -89,7 +89,7 @@ test('renderText/html renders fenced code blocks and inline code', async () => {
     generatedAt: new Date('2026-12-21T00:00:00Z')
   });
   assert.match(result.html, /<code class="inline-code">npm test<\/code>/);
-  assert.match(result.html, /<pre class="code"><code>/);
+  assert.match(result.html, /<pre class="code" data-lang="js"><code>/);
   assert.match(result.html, /&lt; <span class="n">2<\/span>;/);
   assert.ok(result.bytes > 10000);
 });
@@ -132,4 +132,22 @@ test('youtube labels can be Indonesian and code gets syntax highlighting', async
   assert.equal(result.format, 'jpeg');
   assert.deepEqual(imageDimensions(result.buffer), { width: result.width, height: result.height });
   assert.ok(result.bytes > 5000);
+});
+
+test('toMarkdown and export .md render title, comments, replies and stats', () => {
+  const md = toMarkdown({
+    videoTitle: 'My Video',
+    videoUrl: 'https://www.youtube.com/watch?v=X',
+    meta: { viewCount: '10', likeCount: '5' },
+    comments: [{ author: '@a', timestamp: '2026-12-01', likes: '7', text: 'line1\nline2', replies: [{ author: '@r', text: 'reply', likes: '2' }] }]
+  });
+  assert.match(md, /^# My Video/);
+  assert.match(md, /Source: https:\/\/www\.youtube\.com\/watch\?v=X/);
+  assert.match(md, /## @a · 👍 7/);
+  assert.match(md, /> line1\n> line2/);
+  assert.match(md, /- \*\*@r\*\* · 👍 2: reply/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ytcs-md-'));
+  const out = path.join(dir, 'out.md');
+  exportComments(out, { videoTitle: 'T', comments: [{ author: '@a', text: 'hi' }] });
+  assert.match(fs.readFileSync(out, 'utf8'), /# T/);
 });

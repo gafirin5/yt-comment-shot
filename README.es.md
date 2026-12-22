@@ -70,7 +70,7 @@ node cli.js --input code-comments.json --output code.png \
 - `--only-with-code` — solo comentarios con código o bloque ```` ``` ````
 - `--since` / `--until <YYYY-MM-DD>` — rango de fechas (timestamp ISO)
 - `--select top|likes|longest|first|<número>|@author` — elige un comentario
-- `--export <archivo.json|.csv>` — exporta los comentarios renderizados
+- `--export <archivo.json|.csv|.md>` — exporta los comentarios renderizados
 - El código en comentarios se renderiza en bloque monoespaciado; también `` `inline` ``.
 
 ### Proveedor en vivo y Web UI

@@ -38,7 +38,7 @@ Capture options:
   --select <pick>        Pick comment(s): top | likes | longest | first | random | <number> | @author
                          Comma-separated lists work too, e.g. --select 1,3,5
   --order <how>          Sort filtered comments first: likes | newest | oldest | default
-  --export <file>        Write the rendered comments to .json or .csv
+  --export <file>        Write the rendered comments to .json, .csv or .md
   --lang <en|id>         UI labels language for --design youtube (default: en)
   --format <png|jpeg>    Output image format (default: png)
   --quality <1-100>      JPEG quality when --format jpeg (default: 90)

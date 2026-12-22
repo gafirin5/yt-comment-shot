@@ -1,6 +1,6 @@
 {
   "name": "yt-comment-shot",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": false,
   "description": "Independent, clean-room YouTube comment screenshot tool: CLI, library and MCP stdio server.",
   "license": "MIT",

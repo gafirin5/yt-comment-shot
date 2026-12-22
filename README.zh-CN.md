@@ -69,7 +69,7 @@ node cli.js --input code-comments.json --output code.png \
 - `--only-with-code` — 仅保留含代码或 ```` ``` ```` 代码块的评论
 - `--since` / `--until <YYYY-MM-DD>` — ISO 日期范围
 - `--select top|likes|longest|first|<序号>|@author` — 只渲染一条评论
-- `--export <file.json|.csv>` — 导出被渲染的评论数据
+- `--export <file.json|.csv|.md>` — 导出被渲染的评论数据
 - 评论中的代码会渲染为等宽代码块，也支持 `` `inline` ``。
 
 ### 在线数据源与 Web UI

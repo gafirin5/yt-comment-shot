@@ -21,7 +21,7 @@ Requirements: Node.js 18+, Chromium/Chrome, and `playwright-core`.
 git clone https://github.com/gafirin5/yt-comment-shot.git
 cd yt-comment-shot
 npm install
-npm test                      # 27 tests, offline
+npm test                      # 28 tests, offline
 npm run web                   # optional web UI at http://127.0.0.1:8892
 ```
 
@@ -111,7 +111,7 @@ Filters run before `--max-comments` and `--select`:
 | `--only-with-code` | Keep comments containing fenced blocks or code-like text (keywords, `=>`, `()`, `{}`, tags, shell/Python/JS patterns) |
 | `--since <YYYY-MM-DD>` / `--until <YYYY-MM-DD>` | Keep comments inside an ISO date range (timestamps must be ISO for date filtering) |
 | `--select <pick>` | After filtering, render one comment: `top` (most likes), `longest`, `first`, `1`-based number, or `@author` / name substring |
-| `--export <file>` | Write the rendered comments to `.json` or `.csv` (author, timestamp, likes, text, replies) |
+| `--export <file>` | Write the rendered comments to `.json`, `.csv` or `.md` (author, timestamp, likes, text, replies) |
 
 If no comment matches, the CLI exits non-zero with `NO_MATCHES` and writes no PNG.
 
@@ -139,7 +139,8 @@ headers just like PNG.
 
 Both layouts render `` `inline code` `` and fenced blocks (` ```lang ... ``` `)
 as monospace code with syntax highlighting for comments, strings, numbers and
-common keywords; HTML inside comments is escaped.
+common keywords; a fenced language hint (```` ```js ````) renders a small language
+label; HTML inside comments is escaped.
 
 ### Docker
 
@@ -181,7 +182,7 @@ For a single-comment screenshot (like a shared comment clip) use
 | `--since <YYYY-MM-DD>` / `--until <YYYY-MM-DD>` | Filter comments by ISO date range |
 | `--select <top\|likes\|longest\|first\|random\|N\|@author\|list>` | Pick comment(s) to render; comma-separated lists like `1,3,5` work |
 | `--order <likes\|newest\|oldest\|default>` | Sort filtered comments before selecting/limiting |
-| `--export <file>` | Export rendered comments to `.json` or `.csv` |
+| `--export <file>` | Export rendered comments to `.json`, `.csv` or `.md` (Markdown with replies/stats) |
 | `--lang <en\|id>` | UI label language for `--design youtube` (default `en`) |
 | `--format <png\|jpeg>` | Output image format (default `png`) |
 | `--quality <1-100>` | JPEG quality when `--format jpeg` (default 90) |

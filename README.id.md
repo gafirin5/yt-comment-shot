@@ -75,7 +75,7 @@ node cli.js --input code-comments.json --output code.png \
 - `--select 1,3,5` / `random` — pilih beberapa/acak
 - `--lang id` — label UI Indonesia; `--format jpeg --quality 85`
 
-- `--export <file.json|file.csv>` — ekspor komentar yang dirender
+- `--export <file.json|.csv|.md>` — ekspor komentar yang dirender
 - Kode dalam komentar dirender sebagai blok monospace; `` `inline` `` juga didukung.
 
 ### Provider live & Web UI
