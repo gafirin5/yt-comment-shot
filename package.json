@@ -29,5 +29,13 @@
     "examples/comments.json",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gafirin5/yt-comment-shot.git"
+  },
+  "homepage": "https://github.com/gafirin5/yt-comment-shot#readme",
+  "bugs": {
+    "url": "https://github.com/gafirin5/yt-comment-shot/issues"
+  }
 }

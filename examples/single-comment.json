@@ -1,0 +1,18 @@
+{
+  "videoTitle": "Example video",
+  "videoUrl": "https://www.youtube.com/watch?v=EXAMPLE",
+  "channelTitle": "Example channel",
+  "viewCount": "12345",
+  "likeCount": "678",
+  "commentCount": "1",
+  "totalCommentLikes": "1284",
+  "comments": [
+    {
+      "author": "@example_creator",
+      "timestamp": "2026-12-20T10:00:00Z",
+      "text": "This is a single real-looking comment with an emoji 🎬✨\nSecond line works too.",
+      "likes": "1284",
+      "replies": []
+    }
+  ]
+}
