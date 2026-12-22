@@ -9,6 +9,8 @@ network access.
 Independent clean-room implementation: it does not copy code or assets from the
 "Youtube Comment Screenshot Tool" Chrome extension.
 
+![Example comment section](examples/youtube-preview.png)
+
 ---
 
 ## Quick start
@@ -19,7 +21,7 @@ Requirements: Node.js 18+, Chromium/Chrome, and `playwright-core`.
 git clone https://github.com/gafirin5/yt-comment-shot.git
 cd yt-comment-shot
 npm install
-npm test                      # 25 tests, offline
+npm test                      # 27 tests, offline
 npm run web                   # optional web UI at http://127.0.0.1:8892
 ```
 
@@ -68,6 +70,8 @@ node cli.js --input comments.json --output one.png \
 node cli.js history list
 node cli.js history search --query "emoji" --since 2026-01-01
 node cli.js history get <id>
+node cli.js history rerender <id> --output new.png --design youtube --lang id --format jpeg
+node cli.js history delete <id>
 ```
 
 ### Live capture providers
@@ -90,9 +94,11 @@ npm run web                 # http://127.0.0.1:8892 (PORT/HOST env to change)
 
 Paste a YouTube URL or a comments JSON, choose design/theme/select/query/min-likes/
 only-with-code, press **Capture screenshot**, preview the PNG and open/download it.
+The form also exposes UI language (`en`/`id`), format (PNG/JPEG), order,
+query-regex, live provider, custom pick, and a **Recent captures** gallery.
 Rendered files go to `~/.local/share/yt-comment-shot/web/shots/` (override with
-`YT_COMMENT_SHOT_WEB_DIR`). API: `GET /api/health`, `POST /api/render`
-(`mode: "url"|"json"`), `GET /shots/<file>`.
+`YT_COMMENT_SHOT_WEB_DIR`). API: `GET /api/health`, `GET /api/shots?limit=N`,
+`POST /api/render` (`mode: "url"|"json"`), `GET /shots/<file>`.
 
 ### Filtering, picking and exporting
 
@@ -280,7 +286,10 @@ An agent skill description is included in [`SKILL.md`](SKILL.md).
 Every successful screenshot is stored under `~/.local/share/yt-comment-shot`
 (or `$XDG_DATA_HOME/yt-comment-shot`, `--data-dir`, or `YT_COMMENT_SHOT_DATA`).
 Entries keep the PNG, metadata, and comments JSON; `history` commands support
-`--json`.
+`--json`. `history rerender <id>` re-renders a stored entry with any capture
+options (design, theme, language, filters, format, export) without fetching
+YouTube again — pass `--no-history` to avoid recording a new revision.
+`history delete <id>` removes an entry and its files.
 
 ## Tests and examples
 

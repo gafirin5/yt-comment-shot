@@ -31,6 +31,8 @@ node cli.js --input examples/comments.json --output /tmp/comments.png --theme da
 node cli.js history list
 node cli.js history search --query "text" --author "name" --video "title" --since 2026-01-01
 node cli.js history get <id>
+node cli.js history rerender <id> --output new.png --design youtube --lang id
+node cli.js history delete <id>
 ```
 
 Filter and pick comments before rendering (offline or URL mode):

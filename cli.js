@@ -6,7 +6,7 @@ const path = require('node:path');
 const { parseArgs } = require('node:util');
 
 const { captureFromJson, captureFromUrl } = require('./lib/service');
-const { getHistoryItem, listHistory, searchHistory } = require('./lib/history');
+const { getHistoryItem, listHistory, searchHistory, deleteHistoryItem } = require('./lib/history');
 const { AppError, formatBytes, toPositiveInt, truncate } = require('./lib/util');
 
 const HELP = `yt-comment-shot - screenshot YouTube comments as PNG
@@ -17,6 +17,8 @@ Usage:
   comment-shot history list [--limit N] [--json]
   comment-shot history search [--query Q] [--author A] [--video V] [--since YYYY-MM-DD] [--json]
   comment-shot history get <id> [--json]
+  comment-shot history delete <id> [--json]
+  comment-shot history rerender <id> --output <file.png> [capture options]
 
 Capture options:
   --url <url>            YouTube watch or shorts URL to capture
@@ -73,6 +75,8 @@ const HISTORY_HELP = `Usage:
   comment-shot history list [--limit N] [--json] [--data-dir DIR]
   comment-shot history search [--query Q] [--author A] [--video V] [--since YYYY-MM-DD] [--json]
   comment-shot history get <id> [--json]
+  comment-shot history delete <id> [--json]
+  comment-shot history rerender <id> --output <file.png> [capture options]
 `;
 
 const CAPTURE_OPTIONS = {
@@ -329,6 +333,89 @@ async function historyCommand(argv) {
     });
     if (values.json) printJson(items);
     else printHistoryTable(items);
+    return 0;
+  }
+
+  if (subcommand === 'delete') {
+    const { values, positionals } = parse(
+      rest,
+      { json: { type: 'boolean' }, 'data-dir': { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+      { allowPositionals: true }
+    );
+    if (values.help) { process.stdout.write(HISTORY_HELP); return 0; }
+    if (positionals.length !== 1) throw new AppError('USAGE', 'history delete requires exactly one history id.');
+    const result = deleteHistoryItem({ dataDir: values['data-dir'], id: positionals[0] });
+    if (values.json) printJson(result);
+    else process.stdout.write(`Deleted history item ${result.id}\n`);
+    return 0;
+  }
+
+  if (subcommand === 'rerender') {
+    const { values, positionals } = parse(
+      rest,
+      {
+        output: { type: 'string' },
+        theme: { type: 'string' },
+        design: { type: 'string' },
+        clean: { type: 'boolean' },
+        'max-comments': { type: 'string' },
+        select: { type: 'string' },
+        query: { type: 'string' },
+        'query-regex': { type: 'string' },
+        order: { type: 'string' },
+        'min-likes': { type: 'string' },
+        'only-with-code': { type: 'boolean' },
+        since: { type: 'string' },
+        until: { type: 'string' },
+        lang: { type: 'string' },
+        format: { type: 'string' },
+        quality: { type: 'string' },
+        width: { type: 'string' },
+        'html-out': { type: 'string' },
+        export: { type: 'string' },
+        'no-history': { type: 'boolean' },
+        json: { type: 'boolean' },
+        'data-dir': { type: 'string' },
+        help: { type: 'boolean', short: 'h' }
+      },
+      { allowPositionals: true }
+    );
+    if (values.help) { process.stdout.write(HISTORY_HELP); return 0; }
+    if (positionals.length !== 1) throw new AppError('USAGE', 'history rerender requires exactly one history id.');
+    if (!values.output) throw new AppError('USAGE', '--output <file> is required.');
+    const item = getHistoryItem({ dataDir: values['data-dir'], id: positionals[0] });
+    const result = await captureFromJson({
+      payload: { videoTitle: item.videoTitle, videoUrl: item.videoUrl, comments: item.comments },
+      baseDir: item.directory,
+      output: values.output,
+      theme: values.theme || item.theme || 'dark',
+      design: values.design || 'youtube',
+      clean: Boolean(values.clean),
+      maxComments: values['max-comments'] ? toPositiveInt(values['max-comments'], 50, '--max-comments') : undefined,
+      select: values.select,
+      query: values.query,
+      queryRegex: values['query-regex'],
+      order: values.order,
+      minLikes: values['min-likes'],
+      onlyWithCode: Boolean(values['only-with-code']),
+      since: values.since,
+      until: values.until,
+      lang: values.lang || 'en',
+      format: values.format || 'png',
+      quality: values.quality == null ? 90 : Number(values.quality),
+      width: values.width ? toPositiveInt(values.width, 720, '--width') : (item.width || 720),
+      htmlOut: values['html-out'],
+      exportPath: values.export,
+      dataDir: values['data-dir'],
+      saveHistory: !values['no-history']
+    });
+    if (values.json) printJson(result);
+    else {
+      process.stdout.write(`Saved screenshot: ${result.output}\n`);
+      process.stdout.write(`  PNG: ${result.png.width}x${result.png.height}px (${formatBytes(result.png.bytes)})\n`);
+      process.stdout.write(`  Comments: ${result.commentCount} (+${result.replyCount} replies)\n`);
+      if (result.history) process.stdout.write(`  History: ${result.history.id} (${result.history.dataDir})\n`);
+    }
     return 0;
   }
 

@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { captureFromJson, captureFromUrl } = require('./lib/service');
+const { listShotFiles } = require('./lib/history');
 const { AppError } = require('./lib/util');
 
 const PORT = Number(process.env.PORT || 8892);
@@ -48,6 +49,10 @@ const PAGE = `<!doctype html>
   .meta a { color: #3ea6ff; }
   .hint { color: #888; font-size: 12px; margin-top: 6px; line-height: 1.4; }
   .hidden { display: none; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .gallery a { display: block; border: 1px solid #303030; border-radius: 8px; overflow: hidden; background: #0f0f0f; }
+  .gallery img { width: 100%; height: 96px; object-fit: cover; object-position: top; display: block; border: 0; border-radius: 0; }
+  .gallery .cap { font-size: 10px; color: #888; padding: 5px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -75,6 +80,12 @@ const PAGE = `<!doctype html>
         <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
     </div>
     <div class="row">
+      <div><label for="lang">UI labels</label>
+        <select id="lang"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select></div>
+      <div><label for="format">Image format</label>
+        <select id="format"><option value="png">PNG</option><option value="jpeg">JPEG (quality 90)</option></select></div>
+    </div>
+    <div class="row">
       <div><label for="select">Pick comment</label>
         <select id="select"><option value="">All (up to limit)</option><option value="top">Top liked</option><option value="longest">Longest</option><option value="first">First</option></select></div>
       <div><label for="max">Max comments</label><input type="text" id="max" value="1"></div>
@@ -83,6 +94,19 @@ const PAGE = `<!doctype html>
       <div><label for="query">Query text (optional)</label><input type="text" id="query" placeholder="keyword or @author"></div>
       <div><label for="minLikes">Min likes (optional)</label><input type="text" id="minLikes" placeholder="e.g. 100 or 1.2K"></div>
     </div>
+    <div class="row">
+      <div><label for="queryRegex">Query regex (optional)</label><input type="text" id="queryRegex" placeholder="e.g. fix|solution"></div>
+      <div><label for="order">Order</label>
+        <select id="order"><option value="">As captured</option><option value="likes">Most likes</option><option value="newest">Newest</option><option value="oldest">Oldest</option></select></div>
+    </div>
+    <div id="url-extra">
+      <div class="row">
+        <div><label for="provider">Live provider</label>
+          <select id="provider"><option value="auto">auto (API, then browser)</option><option value="api">api (Hadzy proxy)</option><option value="dom">dom (Chromium)</option></select></div>
+        <div><label for="selectPick">Custom pick</label>
+          <input type="text" id="selectPick" placeholder="e.g. 1,3,5 or @handle"></div>
+      </div>
+    </div>
     <label class="check"><input type="checkbox" id="onlyCode"> Only comments containing code</label>
     <button type="button" id="run">Capture screenshot</button>
     <div class="error" id="error"></div>
@@ -90,6 +114,8 @@ const PAGE = `<!doctype html>
   <section class="card result">
     <div class="meta" id="meta">Paste a URL or JSON and press “Capture screenshot”.</div>
     <div id="preview"></div>
+    <h2 style="font-size:14px;margin:22px 0 10px;color:#ddd">Recent captures</h2>
+    <div id="gallery" class="gallery"></div>
   </section>
 </main>
 <script>
@@ -103,6 +129,7 @@ function setMode(next) {
   $('tab-json').classList.toggle('active', mode === 'json');
   $('panel-url').classList.toggle('hidden', mode !== 'url');
   $('panel-json').classList.toggle('hidden', mode !== 'json');
+  $('url-extra').classList.toggle('hidden', mode !== 'url');
 }
 $('tab-url').onclick = () => setMode('url');
 $('tab-json').onclick = () => setMode('json');
@@ -116,11 +143,16 @@ $('run').onclick = async () => {
       url: $('url').value.trim(),
       design: $('design').value,
       theme: $('theme').value,
-      select: $('select').value,
+      select: $('selectPick').value.trim() || $('select').value,
       maxComments: $('max').value || undefined,
       query: $('query').value.trim() || undefined,
+      queryRegex: $('queryRegex').value.trim() || undefined,
+      order: $('order').value || undefined,
       minLikes: $('minLikes').value.trim() || undefined,
-      onlyWithCode: $('onlyCode').checked
+      onlyWithCode: $('onlyCode').checked,
+      lang: $('lang').value,
+      format: $('format').value,
+      provider: $('provider').value
     };
     if (mode === 'json') {
       try { body.input = JSON.parse($('json').value); }
@@ -139,6 +171,7 @@ $('run').onclick = async () => {
     img.src = data.pngUrl + '?t=' + Date.now();
     img.alt = 'Rendered comment screenshot';
     $('preview').replaceChildren(img);
+    loadShots();
   } catch (error) {
     $('error').textContent = error.message;
     $('meta').textContent = '';
@@ -147,6 +180,22 @@ $('run').onclick = async () => {
     $('run').disabled = false;
   }
 };
+async function loadShots() {
+  try {
+    const res = await fetch('/api/shots?limit=12');
+    const data = await res.json();
+    $('gallery').replaceChildren();
+    for (const shot of data.shots || []) {
+      const a = document.createElement('a');
+      a.href = shot.url; a.target = '_blank'; a.rel = 'noopener';
+      const img = document.createElement('img'); img.src = shot.url; img.alt = shot.file; img.loading = 'lazy';
+      const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = Math.round(shot.bytes / 1024) + ' KB';
+      a.append(img, cap); $('gallery').append(a);
+    }
+    if (!(data.shots || []).length) $('gallery').textContent = 'No captures yet.';
+  } catch {}
+}
+loadShots();
 </script>
 </body>
 </html>`;
@@ -193,7 +242,9 @@ async function handleRender(req, res) {
     return;
   }
   const mode = body.mode === 'json' ? 'json' : 'url';
-  const file = `shot-${new Date().toISOString().replace(/[:.]/g, '-')}-${Math.random().toString(16).slice(2, 8)}.png`;
+  const format = body.format === 'jpeg' ? 'jpeg' : 'png';
+  const ext = format === 'jpeg' ? 'jpg' : 'png';
+  const file = `shot-${new Date().toISOString().replace(/[:.]/g, '-')}-${Math.random().toString(16).slice(2, 8)}.${ext}`;
   const output = path.join(SHOTS_DIR, file);
   const options = {
     output,
@@ -203,8 +254,13 @@ async function handleRender(req, res) {
     maxComments: body.maxComments ? Number(body.maxComments) : undefined,
     select: body.select || undefined,
     query: body.query || undefined,
+    queryRegex: body.queryRegex || undefined,
+    order: body.order || undefined,
     minLikes: body.minLikes || undefined,
     onlyWithCode: Boolean(body.onlyWithCode),
+    lang: body.lang === 'id' ? 'id' : 'en',
+    format,
+    quality: 90,
     dataDir: DATA_DIR,
     saveHistory: false
   };
@@ -257,11 +313,20 @@ const server = http.createServer(async (req, res) => {
     await handleRender(req, res);
     return;
   }
+  if (req.method === 'GET' && url.pathname === '/api/shots') {
+    const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit') || 20)));
+    const shots = listShotFiles(SHOTS_DIR, limit).map((item) => ({
+      file: item.file, bytes: item.bytes, mtime: item.mtime, url: `/shots/${encodeURIComponent(item.file)}`
+    }));
+    sendJson(res, 200, { ok: true, shots });
+    return;
+  }
   const shot = url.pathname.match(/^\/shots\/([A-Za-z0-9._-]+)$/);
   if (req.method === 'GET' && shot) {
     const file = path.join(SHOTS_DIR, shot[1]);
     if (!fs.existsSync(file)) { sendJson(res, 404, { ok: false, error: 'Not found' }); return; }
-    res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' });
+    const type = /\.jpe?g$/i.test(file) ? 'image/jpeg' : 'image/png';
+    res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
     fs.createReadStream(file).pipe(res);
     return;
   }
