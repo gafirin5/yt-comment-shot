@@ -1,0 +1,84 @@
+{
+  "videoTitle": "Review: The Quiet Revolution of Local-First Video Editing",
+  "videoUrl": "https://www.youtube.com/watch?v=NHuqeeqJoZ4",
+  "comments": [
+    {
+      "author": "Ada Lovelace",
+      "timestamp": "2 days ago",
+      "text": "This is the clearest explanation of local-first sync I have seen on YouTube. The part about conflict resolution at 12:40 finally made it click for me.",
+      "likes": "1.2K",
+      "replies": [
+        {
+          "author": "Budi Santoso",
+          "timestamp": "1 day ago",
+          "text": "Agreed. I rewatched that section three times and took notes.",
+          "likes": "84"
+        },
+        {
+          "author": "Ada Lovelace",
+          "timestamp": "20 hours ago",
+          "text": "Glad it helped! The CRDT diagrams in the description are worth a look too.",
+          "likes": "12"
+        }
+      ]
+    },
+    {
+      "author": "Budi Santoso",
+      "timestamp": "5 days ago",
+      "text": "Saya suka penjelasannya yang santai tapi tetap teknis.\n\nSatu pertanyaan: apakah pendekatan ini tetap jalan kalau dua editor menyentuh klip yang sama secara bersamaan?",
+      "likes": "312",
+      "replies": [
+        {
+          "author": "Chen Wei",
+          "timestamp": "4 days ago",
+          "text": "Di menit 18:20 dia jawab persis pertanyaan itu: operasi dipecah per-property, jadi dua edit pada klip yang sama tetap bisa digabung.",
+          "likes": "27"
+        }
+      ]
+    },
+    {
+      "author": "Chen Wei",
+      "timestamp": "1 week ago",
+      "text": "The B-roll at 3:15 is gorgeous. Anyone know where it was shot? Looks like the northern coast.",
+      "likes": "98"
+    },
+    {
+      "author": "Dewi Lestari",
+      "timestamp": "3 hours ago",
+      "text": "Watched at 1.5x and still learned a lot. Subscribed!",
+      "likes": "5"
+    },
+    {
+      "author": "Emiliano Rossi",
+      "timestamp": "2 weeks ago",
+      "text": "Small correction: the claim that \"all editors stream\" is a bit strong. Hybrid approaches exist, and the video does mention them later, but the intro oversimplifies a little.",
+      "likes": "740",
+      "replies": [
+        {
+          "author": "Farah Haddad",
+          "timestamp": "10 days ago",
+          "text": "Fair point, though I think the intro is intentionally simplified for pacing.",
+          "likes": "45"
+        }
+      ]
+    },
+    {
+      "author": "Farah Haddad",
+      "timestamp": "4 days ago",
+      "text": "Timestamp list for anyone studying this:\n00:00 intro\n03:15 why local-first\n07:50 the sync engine\n12:40 conflict resolution\n18:20 Q&A",
+      "likes": "2.4K"
+    },
+    {
+      "author": "Gustavo Pereira",
+      "timestamp": "6 days ago",
+      "text": "I built a tiny prototype with this architecture over the weekend and it worked surprisingly well. My only complaint is that the storage layer needs a lot more love in the docs.",
+      "likes": "156"
+    },
+    {
+      "author": "Hana Suzuki",
+      "timestamp": "1 day ago",
+      "text": "字幕のクオリティも高いですね。日本語の説明がとても分かりやすかったです。",
+      "likes": "33"
+    }
+  ]
+}

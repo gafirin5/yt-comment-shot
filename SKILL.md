@@ -1,0 +1,47 @@
+---
+name: yt-comment-shot
+description: "Use when the user wants a screenshot/image of YouTube comments, wants to render comment cards from JSON, or wants to search previously captured comment screenshots. Provides a CLI (cli.js / bin/comment-shot) and an MCP stdio server (mcp-server.js) in this folder."
+---
+
+# yt-comment-shot
+
+Capture YouTube comments as PNG cards, render comments from JSON offline, and
+search saved screenshots. Independent clean-room implementation; see README.md
+for full options.
+
+## When to use
+
+- The user asks for a screenshot of a YouTube comment section.
+- The user has comments as JSON and wants them rendered as an image.
+- The user wants to find an earlier screenshot by comment text, author, video
+  title or date.
+
+## How to run
+
+From this folder (or use an absolute path):
+
+```sh
+# Live capture (needs Chromium + network access to YouTube)
+node cli.js --url "https://www.youtube.com/watch?v=VIDEO_ID" --output /tmp/shot.png --include-replies
+
+# Offline render from JSON (always works, no network)
+node cli.js --input examples/comments.json --output /tmp/comments.png --theme dark
+
+# History
+node cli.js history list
+node cli.js history search --query "text" --author "name" --video "title" --since 2026-01-01
+node cli.js history get <id>
+```
+
+Add `--json` for structured output. Chromium is auto-detected (or set
+`YT_COMMENT_SHOT_CHROMIUM`); `playwright-core` is looked up in `node_modules`
+(or set `YT_COMMENT_SHOT_PLAYWRIGHT`).
+
+If YouTube shows a bot check, do not retry in a loop: report the error and
+suggest `--cookies` (Netscape cookies.txt), `--proxy`, or offline `--input`.
+
+## MCP
+
+Run the server over stdio with `node mcp-server.js` (see `mcp.json` for a client
+config example). Tools: `youtube_comment_screenshot`,
+`render_comments_from_json`, `search_history`, `get_history_item`.

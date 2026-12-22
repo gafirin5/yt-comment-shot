@@ -1,0 +1,33 @@
+{
+  "name": "yt-comment-shot",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Independent, clean-room YouTube comment screenshot tool: CLI, library and MCP stdio server.",
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "cli.js",
+  "bin": {
+    "comment-shot": "./bin/comment-shot"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "mcp": "node mcp-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  },
+  "files": [
+    "bin",
+    "cli.js",
+    "mcp-server.js",
+    "lib",
+    "SKILL.md",
+    "mcp.json",
+    "examples/comments.json",
+    "README.md",
+    "LICENSE"
+  ]
+}

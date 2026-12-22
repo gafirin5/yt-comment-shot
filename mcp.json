@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "yt-comment-shot": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/yt-comment-shot/mcp-server.js"],
+      "env": {
+        "YT_COMMENT_SHOT_DATA": "/ABSOLUTE/PATH/TO/data"
+      }
+    }
+  }
+}
